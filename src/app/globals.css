@@ -1,26 +1,341 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050505;
+  --foreground: #f7f2f2;
+  --primary-black: #231f20;
+  --primary-color-dark: #ff8a3d;
+  --border-color: #8f542e;
+  --dark-white: #f7f2f2;
+  --dark-body-text: #d2d2d2;
+  --button-gradient: linear-gradient(180deg, #ff8a3d 0%, #fe6511 100%);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary-black: var(--primary-black);
+  --color-primary-dark: var(--primary-color-dark);
+  --color-border: var(--border-color);
+  --color-dark-white: var(--dark-white);
+  --color-dark-body: var(--dark-body-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-brand: var(--font-inter);
+  --font-display: var(--font-poetsen-one);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  min-height: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.hero-section {
+  height: 960px;
+}
+
+.hero-container {
+  height: 754px;
+  margin: 96px auto 110px;
+}
+
+.hero-row {
+  height: 100%;
+  gap: 16px;
+}
+
+.hero-copy {
+  width: 654px;
+  gap: 48px;
+}
+
+.hero-description {
+  width: 577px;
+}
+
+.hero-art {
+  width: 730px;
+  height: 754px;
+}
+
+.hero-backdrop {
+  background-image: url("/images/hero/hero-bg.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.global-growth-section {
+  height: 395px;
+}
+
+.growth-content {
+  height: 100%;
+  gap: 231px;
+}
+
+.growth-column:first-child {
+  width: 585px;
+}
+
+.growth-column:last-child {
+  width: 584px;
+}
+
+.gradient-button {
+  background: var(--button-gradient);
+  box-shadow:
+    0 24.721px 16.129px rgb(255 138 61 / 20%),
+    0 4px 2px rgb(255 138 61 / 16%);
+}
+
+.gradient-button::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 16px #ffeddb,
+    inset 0 1px 4px #ffeddb;
+  content: "";
+  pointer-events: none;
+}
+
+.button-texture {
+  background-image: url("/images/hero/button-texture.png");
+  background-position: top left;
+  background-size: 307.2px 307.2px;
+  mix-blend-mode: plus-lighter;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.counter-card {
+  border-radius: 12px;
+  isolation: isolate;
+  box-shadow:
+    0 0 0 1px rgb(143 84 46 / 40%),
+    0 0 0 3px #231f20,
+    0 0 0 4px rgb(143 84 46 / 80%);
+}
+
+.counter-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    126.65925358610525deg,
+    rgb(35 31 32) 18.8%,
+    rgb(28 23 23) 73.044%,
+    rgb(255 119 0) 125.63%
+  );
+  content: "";
+}
+
+.counter-card:nth-child(even)::before {
+  transform: scaleX(-1);
+}
+
+.counter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 327px));
+  gap: 31px;
+  justify-content: center;
+}
+
+.counter-grid li:nth-child(5) {
+  grid-column: 2;
+}
+
+.counter-grid li:nth-child(6) {
+  grid-column: 3;
+}
+
+.counter-background {
+  pointer-events: none;
+}
+
+.counter-section {
+  height: 672px;
+}
+
+.counter-content {
+  height: 100%;
+  padding-bottom: 20px;
+  justify-content: flex-end;
+}
+
+@media (min-width: 1536px) {
+  .counter-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1260px) and (max-width: 1535px) {
+  .hero-section {
+    height: 100vh;
+  }
+
+  .hero-container {
+    height: auto;
+    margin: max(88px, 10vh) auto 24px;
+  }
+
+  .hero-row {
+    height: auto;
+  }
+
+  .hero-copy {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
+    gap: clamp(24px, 3.2vw, 40px);
+  }
+
+  .hero-heading {
+    font-size: clamp(36px, 2.8vw, 42px);
+  }
+
+  .hero-description {
+    width: 100%;
+  }
+
+  .hero-art {
+    width: min(730px, calc((100vh - 160px) * 0.9681698));
+    height: auto;
+    aspect-ratio: 730 / 754;
+  }
+
+  .growth-content {
+    gap: clamp(16px, 3.125vw, 48px);
+  }
+
+  .growth-column {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .growth-heading {
+    font-size: clamp(30px, 2.35vw, 36px);
+    white-space: normal;
+  }
+
+  .growth-subheading {
+    font-size: clamp(26px, 2.08vw, 32px);
+  }
+
+  .counter-grid {
+    width: min(100%, 1043px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .counter-grid li:nth-child(5),
+  .counter-grid li:nth-child(6) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 1259px) {
+  .hero-section {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .hero-container {
+    height: auto;
+    margin: 0 auto;
+    padding: 120px 0 48px;
+  }
+
+  .hero-row {
+    height: auto;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .hero-copy {
+    width: 100%;
+    max-width: 654px;
+    flex: none;
+  }
+
+  .hero-description {
+    width: 100%;
+  }
+
+  .hero-art {
+    width: min(100%, 730px);
+    height: auto;
+    aspect-ratio: 730 / 754;
+  }
+
+  .global-growth-section {
+    height: auto;
+    padding: 64px 0;
+  }
+
+  .growth-content {
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 48px;
+  }
+
+  .growth-column {
+    width: 100%;
+    flex: none;
+  }
+
+  .growth-heading {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 1100px) {
+  .counter-section {
+    height: auto;
+    min-height: 672px;
+    padding: 64px 0;
+  }
+
+  .counter-content {
+    height: auto;
+    padding-bottom: 0;
+  }
+
+  .counter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 900px) {
+  .counter-grid {
+    grid-template-columns: repeat(2, minmax(0, 327px));
+  }
+
+  .counter-grid li:nth-child(5),
+  .counter-grid li:nth-child(6) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .counter-grid {
+    grid-template-columns: minmax(0, 327px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .hero-backdrop {
+    background-position: center top;
+    background-size: auto 960px;
+  }
 }

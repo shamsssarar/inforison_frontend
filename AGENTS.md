@@ -15,3 +15,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Layout & Responsiveness
+
+- Use the shared `<Container>` component to align the inner content of every section.
+- Match Figma's 1400px content width at `2xl:` (1536px and wider), and scale layouts gracefully for 1280px laptops, tablets, and mobile without content touching viewport edges.
