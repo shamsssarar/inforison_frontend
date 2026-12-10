@@ -17,10 +17,12 @@ import WhyChooseUs from "@/components/sections/WhyChooseUs";
 import HowToUsePanel from "@/components/sections/HowToUsePanel";
 import PaymentMethods from "@/components/sections/PaymentMethods";
 import SmmPanelServices from "@/components/sections/SmmPanelServices";
+import Preloader from "@/components/ui/Preloader";
 
 export default function Home() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050505] font-sans">
+      <Preloader />
       <Navbar />
       <Hero />
       <GlobalGrowth />
