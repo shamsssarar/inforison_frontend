@@ -69,7 +69,7 @@ export default function Counter() {
     <section
       aria-label="Platform statistics"
       className="counter-section relative flex w-full flex-col justify-end overflow-x-hidden overflow-y-hidden bg-[#050505]"
-      id="services"
+      id="statistics"
     >
       <div aria-hidden="true" className="counter-background absolute inset-0">
         <Image
