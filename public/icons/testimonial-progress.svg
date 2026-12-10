@@ -1,0 +1,21 @@
+<svg width="1400" height="24" viewBox="0 0 1400 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect y="7" width="1400" height="10" rx="5" fill="#8C8C8C" fill-opacity="0.25"/>
+<rect y="8" width="480" height="8" rx="4" fill="url(#paint0_linear_1_11573)"/>
+<line x1="239.5" y1="21" x2="239.5" y2="3" stroke="#F1F1F1"/>
+<line x1="479.5" y1="21" x2="479.5" y2="3" stroke="#F1F1F1"/>
+<line x1="720.5" y1="21" x2="720.5" y2="3" stroke="#F1F1F1"/>
+<line x1="960.5" y1="21" x2="960.5" y2="3" stroke="#F1F1F1"/>
+<line x1="1200.5" y1="21" x2="1200.5" y2="3" stroke="#F1F1F1"/>
+<circle cx="480" cy="12" r="10" fill="black" stroke-width="4" stroke="url(#paint1_linear_1_11573)"/>
+<defs>
+<linearGradient id="paint0_linear_1_11573" x1="0" y1="8" x2="7.18961" y2="70.4408" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4BF2B7"/>
+<stop offset="0.42" stop-color="#FF8A3D"/>
+<stop offset="0.96" stop-color="#FDF5A6"/>
+</linearGradient>
+<linearGradient id="paint1_linear_1_11573" x1="470" y1="2" x2="492.425" y2="5.24598" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF7700"/>
+<stop offset="1" stop-color="#7F60F9"/>
+</linearGradient>
+</defs>
+</svg>
