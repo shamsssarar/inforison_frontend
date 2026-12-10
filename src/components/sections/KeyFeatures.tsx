@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, type PanInfo } from "framer-motion";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Container from "@/components/ui/Container";
 import SectionIntro from "@/components/ui/SectionIntro";
 
@@ -39,34 +39,21 @@ export default function KeyFeatures({
   id = "features",
   titleId = "key-features-title",
 }: KeyFeaturesProps) {
-  const trackRef = useRef<HTMLUListElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const goTo = (index: number) => {
-    const track = trackRef.current;
-    const next = (index + features.length) % features.length;
-    if (track) {
-      const card = track.children[next] as HTMLElement | undefined;
-      if (card && track.scrollWidth > track.clientWidth) {
-        track.scrollTo({
-          left: card.offsetLeft - track.offsetLeft,
-          behavior: "smooth",
-        });
-      }
-    }
-    setActiveIndex(next);
+    setActiveIndex((index + features.length) % features.length);
   };
 
-  const handleScroll = () => {
-    const track = trackRef.current;
-    if (!track || track.scrollWidth <= track.clientWidth) return;
-    const cardWidth = (track.children[0] as HTMLElement).offsetWidth;
-    setActiveIndex(
-      Math.min(
-        features.length - 1,
-        Math.round(track.scrollLeft / Math.max(cardWidth, 1)),
-      ),
-    );
+  const handleDragEnd = (
+    _event: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
+    if (info.offset.x < -50) {
+      goTo(activeIndex + 1);
+    } else if (info.offset.x > 50) {
+      goTo(activeIndex - 1);
+    }
   };
 
   return (
@@ -106,14 +93,11 @@ export default function KeyFeatures({
           titleId={titleId}
         />
 
-        <ul
-          className="no-scrollbar -mx-6 flex w-[calc(100%+3rem)] snap-x snap-mandatory items-stretch gap-6 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:w-[calc(100%+4rem)] sm:px-8 lg:mx-0 lg:grid lg:w-full lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 xl:gap-[31px]"
-          onScroll={handleScroll}
-          ref={trackRef}
-        >
+        {/* Desktop: 3-column grid (no scrollbar, clean hover headroom) */}
+        <ul className="hidden w-full grid-cols-3 items-stretch gap-6 py-1 lg:grid xl:gap-[31px]">
           {features.map((feature, index) => (
             <motion.li
-              className="w-[86%] shrink-0 snap-start sm:w-[58%] lg:w-auto lg:shrink"
+              className="min-w-0"
               initial={{ opacity: 0, y: 24 }}
               key={feature.title}
               onClick={() => setActiveIndex(index)}
@@ -122,49 +106,40 @@ export default function KeyFeatures({
               whileHover={{ y: -4 }}
               whileInView={{ opacity: 1, y: 0 }}
             >
-              <article
-                className={`flex h-full min-h-[361px] min-w-0 cursor-pointer flex-col gap-8 overflow-hidden rounded-[20px] border-4 bg-[#231F20] p-8 shadow-[0_4px_4px_rgb(0_0_0/25%)] transition-colors duration-200 ${
-                  index === activeIndex
-                    ? "border-[#FF8A3D]/80"
-                    : "border-[#8F542E]"
-                }`}
-              >
-                <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#231F20] shadow-[0_0_0_4px_#8F542E,inset_16px_12px_9px_2px_rgb(255_255_255/10%)]">
-                  <div className="pointer-events-none absolute left-[-130px] top-[-87px] h-[253px] w-[342px] overflow-hidden">
-                    <Image
-                      alt=""
-                      aria-hidden="true"
-                      className="max-w-none"
-                      height={253}
-                      src="/images/features/card-abstract.svg"
-                      width={342}
-                    />
-                  </div>
-                  <Image
-                    alt=""
-                    className="relative max-w-none object-cover"
-                    height={feature.imageHeight}
-                    src={feature.image}
-                    style={{
-                      width: feature.imageWidth,
-                      height: feature.imageHeight,
-                    }}
-                    width={feature.imageWidth}
-                  />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <h3 className="font-sans text-[20px] font-semibold leading-[1.5] text-[#FF8A3D]">
-                    {feature.title}
-                  </h3>
-                  <p className="font-sans text-[14px] font-medium leading-[1.5] text-[#D2D2D2]">
-                    {feature.body}
-                  </p>
-                </div>
-              </article>
+              <FeatureCard
+                feature={feature}
+                isActive={index === activeIndex}
+              />
             </motion.li>
           ))}
         </ul>
 
+        {/* Tablet & Mobile: Controlled swipeable slide track inside Container (zero edge clipping, zero scrollbar) */}
+        <div className="w-full overflow-hidden py-1 lg:hidden">
+          <motion.ul
+            animate={{ x: `-${activeIndex * 100}%` }}
+            className="flex w-full touch-pan-y"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.18}
+            onDragEnd={handleDragEnd}
+            transition={{ type: "spring", stiffness: 260, damping: 30 }}
+          >
+            {features.map((feature, index) => (
+              <li
+                className="w-full shrink-0 px-0.5"
+                key={feature.title}
+              >
+                <FeatureCard
+                  feature={feature}
+                  isActive={index === activeIndex}
+                />
+              </li>
+            ))}
+          </motion.ul>
+        </div>
+
+        {/* Slider Controls */}
         <div
           aria-label="Feature slider controls"
           className="flex items-center gap-6"
@@ -172,34 +147,96 @@ export default function KeyFeatures({
         >
           <button
             aria-label="Previous feature"
-            className="grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#FF8A3D]"
+            className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#FF8A3D]"
             onClick={() => goTo(activeIndex - 1)}
             type="button"
           >
-            <Image alt="" height={14} src="/images/features/slider-prev.svg" width={14} />
+            <Image
+              alt=""
+              height={14}
+              src="/images/features/slider-prev.svg"
+              width={14}
+            />
           </button>
-          <div aria-hidden="true" className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             {features.map((feature, index) => (
-              <span
-                className={`h-1 rounded-xl transition-all duration-300 ${
+              <button
+                aria-label={`View ${feature.title}`}
+                aria-pressed={index === activeIndex}
+                className={`h-1 cursor-pointer rounded-xl transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8A3D] ${
                   index === activeIndex
                     ? "w-[30px] bg-[#FF8A3D]"
-                    : "w-2 bg-[#FF8A3D]/30"
+                    : "w-2 bg-[#FF8A3D]/30 hover:bg-[#FF8A3D]/60"
                 }`}
                 key={feature.title}
+                onClick={() => setActiveIndex(index)}
+                type="button"
               />
             ))}
           </div>
           <button
             aria-label="Next feature"
-            className="grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#FF8A3D]"
+            className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#FF8A3D]"
             onClick={() => goTo(activeIndex + 1)}
             type="button"
           >
-            <Image alt="" height={14} src="/images/features/slider-next.svg" width={14} />
+            <Image
+              alt=""
+              height={14}
+              src="/images/features/slider-next.svg"
+              width={14}
+            />
           </button>
         </div>
       </Container>
     </section>
+  );
+}
+
+function FeatureCard({
+  feature,
+  isActive,
+}: {
+  feature: (typeof features)[number];
+  isActive: boolean;
+}) {
+  return (
+    <article
+      className={`flex h-full min-h-[340px] sm:min-h-[361px] min-w-0 cursor-pointer flex-col gap-8 overflow-hidden rounded-[20px] border-4 bg-[#231F20] p-6 sm:p-8 shadow-[0_4px_4px_rgb(0_0_0/25%)] transition-colors duration-200 ${
+        isActive ? "border-[#FF8A3D]/80" : "border-[#8F542E]"
+      }`}
+    >
+      <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#231F20] shadow-[0_0_0_4px_#8F542E,inset_16px_12px_9px_2px_rgb(255_255_255/10%)]">
+        <div className="pointer-events-none absolute left-[-130px] top-[-87px] h-[253px] w-[342px] overflow-hidden">
+          <Image
+            alt=""
+            aria-hidden="true"
+            className="max-w-none"
+            height={253}
+            src="/images/features/card-abstract.svg"
+            width={342}
+          />
+        </div>
+        <Image
+          alt=""
+          className="relative max-w-none object-cover"
+          height={feature.imageHeight}
+          src={feature.image}
+          style={{
+            width: feature.imageWidth,
+            height: feature.imageHeight,
+          }}
+          width={feature.imageWidth}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="font-sans text-[20px] font-semibold leading-[1.5] text-[#FF8A3D]">
+          {feature.title}
+        </h3>
+        <p className="font-sans text-[14px] font-medium leading-[1.5] text-[#D2D2D2]">
+          {feature.body}
+        </p>
+      </div>
+    </article>
   );
 }

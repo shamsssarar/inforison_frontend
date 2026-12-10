@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, type PanInfo } from "framer-motion";
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Container from "@/components/ui/Container";
 import SectionIntro from "@/components/ui/SectionIntro";
 
@@ -55,32 +55,74 @@ const testimonials: Testimonial[] = [
 ];
 
 /**
- * 5 vertical tick dividers matching Figma's 1400px progress bar
+ * 5 visual vertical tick dividers matching Figma's 1400px progress bar
  * (at 240, 480, 720, 960, 1200 -> 17.14%, 34.29%, 51.43%, 68.57%, 85.71%).
  */
 const tickPositions = [17.14, 34.29, 51.43, 68.57, 85.71];
 
 /**
- * Each stop maps to a progress bar percentage and a desktop carousel shift
- * (in px, relative to the centered 4-card row where stop 1 = 0px, matching Figma).
+ * Linear 1-to-1 card stops (index 1 defaults to 34.29% & 0px shift, matching Figma).
  */
-const stops = [
-  { progress: 17.14, shiftPx: 270, activePair: [0, 1] },
+const cardStops = [
+  { progress: 17.14, shiftPx: 540, activePair: [0, 1] },
   { progress: 34.29, shiftPx: 0, activePair: [1, 2] },
-  { progress: 51.43, shiftPx: -270, activePair: [2, 3] },
-  { progress: 68.57, shiftPx: -270, activePair: [2, 3] },
-  { progress: 85.71, shiftPx: 0, activePair: [1, 2] },
+  { progress: 60.0, shiftPx: -270, activePair: [2, 3] },
+  { progress: 85.71, shiftPx: -540, activePair: [2, 3] },
 ];
 
 export default function ClientFeedback() {
-  // Default to stop index 1 (34.29%, middle 2 cards active) to match Figma exactly.
-  const [activeStop, setActiveStop] = useState(1);
-  const current = stops[activeStop];
+  // Default to index 1 (34.29%, middle 2 cards active) to match Figma on initial render.
+  const [activeIndex, setActiveIndex] = useState(1);
+  const [scrubPercent, setScrubPercent] = useState<number | null>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
 
-  const handleCardSelect = (cardIndex: number) => {
-    if (cardIndex === 0) setActiveStop(0);
-    else if (cardIndex === 3) setActiveStop(2);
-    else setActiveStop(1);
+  const current = cardStops[activeIndex];
+  const displayPercent = scrubPercent ?? current.progress;
+
+  const updateFromClientX = useCallback((clientX: number) => {
+    const el = sliderRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    const percent = ratio * 100;
+    const nextIndex = Math.min(
+      testimonials.length - 1,
+      Math.max(0, Math.floor(ratio * testimonials.length)),
+    );
+    setScrubPercent(percent);
+    setActiveIndex(nextIndex);
+  }, []);
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    draggingRef.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    updateFromClientX(event.clientX);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return;
+    updateFromClientX(event.clientX);
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setScrubPercent(null);
+  };
+
+  const handleMobileDragEnd = (
+    _event: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
+    if (info.offset.x < -50) {
+      setActiveIndex((prev) => Math.min(prev + 1, testimonials.length - 1));
+    } else if (info.offset.x > 50) {
+      setActiveIndex((prev) => Math.max(prev - 1, 0));
+    }
   };
 
   return (
@@ -113,8 +155,8 @@ export default function ClientFeedback() {
           />
         </Container>
 
-        {/* Full-bleed Desktop Carousel (matches Figma's 4-card peeking row) */}
-        <div className="hidden w-full overflow-hidden lg:block">
+        {/* Full-bleed Desktop Carousel (4-card peeking row synced with progress scrubber) */}
+        <div className="hidden w-full overflow-hidden py-1 lg:block">
           <motion.ul
             animate={{ x: current.shiftPx }}
             className="flex w-full items-center justify-center gap-[30px]"
@@ -128,7 +170,7 @@ export default function ClientFeedback() {
                   animate={{ opacity: isHighlighted ? 1 : 0.3 }}
                   className="w-[510px] shrink-0 cursor-pointer"
                   key={item.id}
-                  onClick={() => handleCardSelect(index)}
+                  onClick={() => setActiveIndex(index)}
                   transition={{ duration: 0.3 }}
                   whileHover={{ opacity: isHighlighted ? 1 : 0.65, y: -4 }}
                 >
@@ -139,71 +181,90 @@ export default function ClientFeedback() {
           </motion.ul>
         </div>
 
-        {/* Tablet & Mobile Horizontal Snap Carousel */}
+        {/* Tablet & Mobile Controlled Swipeable Carousel (fully synced with progress scrubber) */}
         <div className="w-full lg:hidden">
           <Container>
-            <ul className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8">
-              {testimonials.map((item, index) => (
-                <li
-                  className="w-[88%] shrink-0 snap-center sm:w-[460px]"
-                  key={item.id}
-                  onClick={() => handleCardSelect(index)}
-                >
-                  <TestimonialCard item={item} />
-                </li>
-              ))}
-            </ul>
+            <div className="w-full overflow-hidden py-1">
+              <motion.ul
+                animate={{ x: `-${activeIndex * 100}%` }}
+                className="flex w-full touch-pan-y"
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.18}
+                onDragEnd={handleMobileDragEnd}
+                transition={{ type: "spring", stiffness: 260, damping: 30 }}
+              >
+                {testimonials.map((item) => (
+                  <li className="w-full shrink-0 px-0.5" key={item.id}>
+                    <TestimonialCard item={item} />
+                  </li>
+                ))}
+              </motion.ul>
+            </div>
           </Container>
         </div>
 
-        {/* Interactive Progress Bar */}
+        {/* Interactive Click & Drag Progress Scrubber */}
         <Container>
           <div
             aria-label="Testimonial carousel progress"
-            aria-valuemax={stops.length}
+            aria-valuemax={testimonials.length}
             aria-valuemin={1}
-            aria-valuenow={activeStop + 1}
-            className="relative flex h-6 w-full items-center"
-            role="slider"
-            tabIndex={0}
+            aria-valuenow={activeIndex + 1}
+            className="relative flex h-8 w-full cursor-pointer touch-none select-none items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF8A3D]"
             onKeyDown={(event) => {
               if (event.key === "ArrowRight") {
-                setActiveStop((prev) => Math.min(prev + 1, stops.length - 1));
+                event.preventDefault();
+                setActiveIndex((prev) =>
+                  Math.min(prev + 1, testimonials.length - 1),
+                );
               } else if (event.key === "ArrowLeft") {
-                setActiveStop((prev) => Math.max(prev - 1, 0));
+                event.preventDefault();
+                setActiveIndex((prev) => Math.max(prev - 1, 0));
               }
             }}
+            onPointerCancel={handlePointerUp}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            ref={sliderRef}
+            role="slider"
+            tabIndex={0}
           >
             {/* Background Track */}
             <div className="relative h-[10px] w-full rounded-[5px] bg-[#8C8C8C]/25">
               {/* Gradient Progress Fill */}
               <motion.div
-                animate={{ width: `${current.progress}%` }}
+                animate={{ width: `${displayPercent}%` }}
                 className="testimonial-progress-fill absolute left-0 top-[1px] h-2 rounded-[4px]"
-                transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                transition={
+                  scrubPercent !== null
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 260, damping: 28 }
+                }
               />
             </div>
 
-            {/* 5 Vertical Tick Dividers (clickable stops) */}
-            {tickPositions.map((position, index) => (
-              <button
-                aria-label={`View testimonial group ${index + 1}`}
-                className="group absolute top-1/2 z-10 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-[#FF8A3D]"
+            {/* 5 Vertical Tick Dividers */}
+            {tickPositions.map((position) => (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 z-10 h-[18px] w-px -translate-x-1/2 -translate-y-1/2 bg-[#F1F1F1]"
                 key={position}
-                onClick={() => setActiveStop(index)}
                 style={{ left: `${position}%` }}
-                type="button"
-              >
-                <span className="h-[18px] w-px bg-[#F1F1F1] transition-transform group-hover:scale-y-110" />
-              </button>
+              />
             ))}
 
             {/* Active Circular Knob */}
             <motion.div
-              animate={{ left: `${current.progress}%` }}
+              animate={{ left: `${displayPercent}%` }}
               aria-hidden="true"
               className="testimonial-progress-knob pointer-events-none absolute top-1/2 z-20 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full"
-              transition={{ type: "spring", stiffness: 260, damping: 28 }}
+              transition={
+                scrubPercent !== null
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 260, damping: 28 }
+              }
             />
           </div>
         </Container>
