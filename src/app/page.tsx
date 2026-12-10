@@ -1,3 +1,4 @@
+import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 import Counter from "@/components/sections/Counter";
 import GlobalGrowth from "@/components/sections/GlobalGrowth";
@@ -8,6 +9,7 @@ import CountriesSection from "@/components/sections/CountriesSection";
 import FaqSection from "@/components/sections/FaqSection";
 import KeyFeatures from "@/components/sections/KeyFeatures";
 import OurBlogs from "@/components/sections/OurBlogs";
+import PaymentGateways from "@/components/sections/PaymentGateways";
 import KeyPower from "@/components/sections/KeyPower";
 import StoryBehind from "@/components/sections/StoryBehind";
 import WhoCanBenefit from "@/components/sections/WhoCanBenefit";
@@ -40,6 +42,8 @@ export default function Home() {
       <CountriesSection />
       <FaqSection />
       <OurBlogs />
+      <PaymentGateways />
+      <Footer />
     </main>
   );
 }

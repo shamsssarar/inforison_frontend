@@ -1000,6 +1000,47 @@ body {
   pointer-events: none;
 }
 
+.footer-top-divider {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(
+      136deg,
+      rgb(253 245 166 / 70%) 9%,
+      rgb(255 138 61 / 70%) 100%
+    )
+    1;
+}
+
+.footer-social-btn {
+  background-color: var(--primary-black);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.footer-social-btn::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    136deg,
+    rgb(253 245 166 / 70%) 9%,
+    rgb(255 138 61 / 70%) 100%
+  );
+  content: "";
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.footer-social-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -6px rgb(255 138 61 / 40%);
+}
+
 .payment-neumorphic {
   border: 1px solid transparent;
   background:
